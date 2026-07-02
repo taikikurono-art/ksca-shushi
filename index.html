@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>クスカ 収支管理ノート</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Kiwi+Maru:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#2F5D3E;
+  --leaf:#5E8C61;
+  --leaf-soft:#DCEBDD;
+  --cream:#FBF8F1;
+  --paper:#FFFFFF;
+  --soil:#8A6A4F;
+  --sun:#E9B44C;
+  --sun-soft:#FBF0DA;
+  --ink:#33413A;
+  --muted:#7C8A80;
+  --line:#E4E0D3;
+  --danger:#C05C4A;
+  --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Zen Maru Gothic',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  line-height:1.7;
+  padding-bottom:60px;
+}
+header{
+  background:var(--forest);
+  color:#fff;
+  padding:22px 16px 18px;
+  text-align:center;
+  border-bottom:5px solid var(--sun);
+}
+header h1{
+  font-family:'Kiwi Maru',serif;
+  font-size:1.35rem;
+  letter-spacing:.12em;
+  font-weight:500;
+}
+header p{font-size:.78rem;opacity:.85;letter-spacing:.08em;margin-top:2px}
+
+/* タブ */
+nav{
+  display:flex;
+  gap:6px;
+  padding:10px 10px 0;
+  max-width:960px;
+  margin:0 auto;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+nav button{
+  font-family:inherit;
+  font-size:.82rem;
+  font-weight:700;
+  border:none;
+  background:#EDE8DB;
+  color:var(--muted);
+  padding:10px 14px;
+  border-radius:14px 14px 0 0;
+  cursor:pointer;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+nav button.active{background:var(--paper);color:var(--forest);box-shadow:0 -2px 6px rgba(0,0,0,.05)}
+main{max-width:960px;margin:0 auto;padding:16px 12px}
+section.tab{display:none}
+section.tab.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{
+  background:var(--paper);
+  border-radius:var(--radius);
+  padding:18px 16px;
+  margin-bottom:16px;
+  box-shadow:0 2px 8px rgba(60,80,60,.06);
+  border:1px solid var(--line);
+}
+h2{
+  font-family:'Kiwi Maru',serif;
+  font-size:1.02rem;
+  color:var(--forest);
+  font-weight:500;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:12px;
+}
+h2::before{content:"🌿";font-size:.9rem}
+h3{font-size:.88rem;color:var(--soil);margin:14px 0 8px;border-left:4px solid var(--sun);padding-left:8px}
+
+/* フォーム */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.field label{display:block;font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:3px}
+.field input{
+  width:100%;
+  font-family:inherit;
+  font-size:1rem;
+  padding:9px 11px;
+  border:1.5px solid var(--line);
+  border-radius:10px;
+  background:#FDFCF8;
+  color:var(--ink);
+}
+.field input:focus{outline:none;border-color:var(--leaf);background:#fff}
+.field .auto{
+  background:var(--leaf-soft);
+  border-color:var(--leaf-soft);
+  font-weight:700;
+  color:var(--forest);
+}
+.hint{font-size:.7rem;color:var(--muted);margin-top:2px}
+
+/* 大きい数字カード */
+.big-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:560px){.big-cards{grid-template-columns:1fr}}
+.big{
+  border-radius:var(--radius);
+  padding:18px 16px;
+  text-align:center;
+  border:2px solid transparent;
+}
+.big .label{font-size:.8rem;font-weight:700;letter-spacing:.05em}
+.big .num{
+  font-size:2rem;
+  font-weight:700;
+  font-family:'Kiwi Maru',serif;
+  letter-spacing:.02em;
+  line-height:1.3;
+}
+.big small{font-size:.72rem;display:block;margin-top:2px;opacity:.8}
+.big.green{background:var(--leaf-soft);color:var(--forest);border-color:#C6DEC8}
+.big.sun{background:var(--sun-soft);color:#8A6320;border-color:#F0DDB0}
+.big.plain{background:#F1EFE7;color:var(--ink)}
+.num.minus{color:var(--danger)}
+
+/* テーブル */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:600px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--leaf-soft);color:var(--forest);font-size:.75rem}
+td:first-child,th:first-child{text-align:left}
+tr.total-row td{font-weight:700;background:var(--sun-soft)}
+
+/* ボタン */
+.btn{
+  font-family:inherit;
+  font-size:.9rem;
+  font-weight:700;
+  border:none;
+  border-radius:999px;
+  padding:11px 22px;
+  cursor:pointer;
+  transition:transform .1s;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--forest);color:#fff}
+.btn-sub{background:#fff;color:var(--forest);border:2px solid var(--leaf)}
+.btn-warn{background:#fff;color:var(--danger);border:2px solid #E4B3A9}
+.btn-mini{font-size:.75rem;padding:6px 12px}
+.cls-filter.active{background:var(--forest);color:#fff;border-color:var(--forest)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+.badge{display:inline-block;background:var(--sun-soft);color:#8A6320;font-size:.68rem;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:6px}
+
+/* 内訳バー */
+.bar{display:flex;height:26px;border-radius:999px;overflow:hidden;margin:10px 0 6px;border:1px solid var(--line)}
+.bar div{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.72rem}
+.legend span::before{content:"●";margin-right:4px}
+
+textarea{
+  width:100%;
+  font-family:inherit;
+  font-size:.9rem;
+  line-height:1.8;
+  padding:12px;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  background:#FDFCF8;
+  min-height:260px;
+  color:var(--ink);
+}
+.empty{
+  text-align:center;
+  color:var(--muted);
+  font-size:.85rem;
+  padding:24px 10px;
+}
+.act-list-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:10px 4px;
+  border-bottom:1px dashed var(--line);
+  flex-wrap:wrap;
+}
+.act-list-item b{color:var(--forest)}
+.act-list-item .meta{font-size:.75rem;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>クスカ 収支管理ノート</h1>
+  <p>自然体験活動のおかねを、みんなの活動へ。</p>
+  <p id="sync-status" style="font-size:.7rem;margin-top:6px;background:rgba(255,255,255,.15);display:inline-block;padding:2px 12px;border-radius:999px;">読み込み中…</p>
+</header>
+
+<nav>
+  <button data-tab="input" class="active">✏️ 入力</button>
+  <button data-tab="list">📋 活動一覧</button>
+  <button data-tab="summary">🌳 全体サマリー</button>
+  <button data-tab="bank">🏦 口座の見える化</button>
+  <button data-tab="doc">📄 説明文</button>
+</nav>
+
+<main>
+
+<div id="offline-bar" style="display:none;background:#FCEBEB;border:1.5px solid #E4B3A9;color:#A34A3A;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:.85rem;text-align:center;">
+  スプレッドシートに接続できませんでした。<br>通信環境を確認して、もう一度お試しください。<br>
+  <button class="btn btn-primary btn-mini" id="btn-reload" style="margin-top:8px;">🔄 再読み込み</button>
+</div>
+
+<!-- ============ 入力 ============ -->
+<section class="tab active" id="tab-input">
+  <div class="card" style="background:var(--leaf-soft);border-color:#C6DEC8">
+    <h2>ポータルから自動入力</h2>
+    <p style="font-size:.78rem;color:var(--muted);margin-bottom:10px">保護者ポータルの「活動マスタ」と「出欠回答」から、活動名・活動日・参加人数・参加費単価を取り込みます。</p>
+    <div class="grid">
+      <div class="field"><label>月</label>
+        <select id="m-month" style="width:100%;font-family:inherit;font-size:1rem;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;">
+          <option value="4">4月</option><option value="5">5月</option><option value="6">6月</option>
+          <option value="7">7月</option><option value="9">9月</option><option value="10">10月</option>
+          <option value="11">11月</option><option value="12">12月</option><option value="1">1月</option>
+          <option value="2">2月</option><option value="3">3月</option>
+        </select>
+      </div>
+      <div class="field"><label>クラス</label>
+        <select id="m-cls" style="width:100%;font-family:inherit;font-size:1rem;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;">
+          <option value="kanayama">金山クラス（日）</option>
+          <option value="ozone">大曽根クラス（土）</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn btn-primary" id="btn-master">📥 読み込んで入力欄へ反映</button>
+    </div>
+    <p id="m-result" style="font-size:.78rem;margin-top:8px;color:var(--forest)"></p>
+  </div>
+
+  <div class="card">
+    <h2>活動別 収支入力 <span class="badge" id="edit-badge" style="display:none">編集中</span></h2>
+
+    <h3>活動の基本情報</h3>
+    <div class="grid">
+      <div class="field"><label>活動名</label><input type="text" id="f-name" placeholder="例：ブルーベリー狩り"></div>
+      <div class="field"><label>クラス</label>
+        <select id="f-cls" style="width:100%;font-family:inherit;font-size:1rem;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#FDFCF8;">
+          <option value="kanayama">金山クラス（日）</option>
+          <option value="ozone">大曽根クラス（土）</option>
+          <option value="other">合同・その他</option>
+        </select>
+      </div>
+      <div class="field"><label>活動日</label><input type="date" id="f-date"></div>
+      <div class="field"><label>参加人数（人）</label><input type="number" id="f-people" min="0" inputmode="numeric"></div>
+      <div class="field"><label>参加費単価（円）</label><input type="number" id="f-fee" value="7000" min="0" inputmode="numeric"></div>
+      <div class="field"><label>参加費総額（自動）</label><input type="text" id="c-feeTotal" class="auto" readonly></div>
+    </div>
+
+    <h3>入金の記録</h3>
+    <div class="grid">
+      <div class="field"><label>PayPal入金額（円）</label><input type="number" id="f-paypal" min="0" inputmode="numeric"></div>
+      <div class="field"><label>PayPal手数料（円）</label><input type="number" id="f-paypalFee" min="0" inputmode="numeric"></div>
+      <div class="field"><label>UFJ入金額（円）</label><input type="number" id="f-ufj" min="0" inputmode="numeric"></div>
+      <div class="field"><label>クスカ口座へ移した金額（円）</label><input type="number" id="f-moved" min="0" inputmode="numeric"></div>
+    </div>
+
+    <h3>経費</h3>
+    <div class="grid">
+      <div class="field"><label>外部体験費 単価（円/人）</label><input type="number" id="f-extUnit" min="0" inputmode="numeric" placeholder="例：1500"></div>
+      <div class="field"><label>外部体験費 合計（円）</label><input type="number" id="f-extTotal" min="0" inputmode="numeric"><div class="hint">単価×人数で自動入力（手直しOK）</div></div>
+      <div class="field"><label>施設利用料（円）</label><input type="number" id="f-facility" min="0" inputmode="numeric"></div>
+      <div class="field"><label>保険料（円）</label><input type="number" id="f-insurance" min="0" inputmode="numeric"></div>
+      <div class="field"><label>備品・消耗品費（円）</label><input type="number" id="f-supplies" min="0" inputmode="numeric"></div>
+      <div class="field"><label>その他経費（円）</label><input type="number" id="f-other" min="0" inputmode="numeric"></div>
+    </div>
+
+    <h3>人件費</h3>
+    <div class="grid">
+      <div class="field"><label>たいき人件費（円）</label><input type="number" id="f-taiki" min="0" inputmode="numeric"></div>
+      <div class="field"><label>妻の準備・保護者対応人件費（円）</label><input type="number" id="f-wife" min="0" inputmode="numeric"></div>
+      <div class="field"><label>スタッフ人件費 合計（円）</label><input type="number" id="f-staff" min="0" inputmode="numeric"><div class="hint">たいき・妻以外のスタッフ分</div></div>
+      <div class="field"><label>人件費合計（自動）</label><input type="text" id="c-laborTotal" class="auto" readonly></div>
+    </div>
+
+    <h3>積立・予備費（この活動から取り分ける額）</h3>
+    <div class="grid">
+      <div class="field"><label>年度末キャンプ積立額（円）</label><input type="number" id="f-camp" min="0" inputmode="numeric"></div>
+      <div class="field"><label>安全管理備品積立額（円）</label><input type="number" id="f-safety" min="0" inputmode="numeric"></div>
+      <div class="field"><label>次回活動予備費（円）</label><input type="number" id="f-next" min="0" inputmode="numeric"></div>
+    </div>
+
+    <h3>この活動の計算結果</h3>
+    <div class="big-cards">
+      <div class="big plain"><div class="label">総経費</div><div class="num" id="c-expense">¥0</div><small>外部体験＋施設＋保険＋備品＋その他＋人件費</small></div>
+      <div class="big green"><div class="label">この活動の余剰金</div><div class="num" id="c-surplus">¥0</div><small>参加費総額 − 総経費</small></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-save">💾 この活動を保存</button>
+      <button class="btn btn-sub" id="btn-clear">フォームをクリア</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 一覧 ============ -->
+<section class="tab" id="tab-list">
+  <div class="card" style="padding:12px 16px">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:.8rem;font-weight:700;color:var(--muted)">表示クラス：</span>
+      <button class="btn btn-sub btn-mini cls-filter active" data-cls="all">すべて</button>
+      <button class="btn btn-sub btn-mini cls-filter" data-cls="kanayama">金山</button>
+      <button class="btn btn-sub btn-mini cls-filter" data-cls="ozone">大曽根</button>
+      <button class="btn btn-sub btn-mini cls-filter" data-cls="other">合同・その他</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>保存した活動</h2>
+    <div id="act-list"></div>
+    <div class="btn-row">
+      <button class="btn btn-sub" id="btn-csv">⬇️ CSVで出力</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>活動別 収支サマリー</h2>
+    <div class="table-wrap">
+      <table id="summary-table">
+        <thead><tr>
+          <th>活動名</th><th>活動日</th><th>人数</th><th>参加費総額</th><th>総経費</th><th>人件費</th><th>余剰金</th><th>積立計</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ サマリー ============ -->
+<section class="tab" id="tab-summary">
+  <div class="card" style="padding:12px 16px">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:.8rem;font-weight:700;color:var(--muted)">表示クラス：</span>
+      <button class="btn btn-sub btn-mini cls-filter active" data-cls="all">すべて</button>
+      <button class="btn btn-sub btn-mini cls-filter" data-cls="kanayama">金山</button>
+      <button class="btn btn-sub btn-mini cls-filter" data-cls="ozone">大曽根</button>
+      <button class="btn btn-sub btn-mini cls-filter" data-cls="other">合同・その他</button>
+    </div>
+  </div>
+  <div class="big-cards">
+    <div class="big green"><div class="label">累計余剰金</div><div class="num" id="s-surplus">¥0</div><small>全活動の合計</small></div>
+    <div class="big plain"><div class="label">累計参加費総額</div><div class="num" id="s-fee">¥0</div><small>のべ参加 <span id="s-people">0</span> 人</small></div>
+  </div>
+  <div class="card">
+    <h2>余剰金の内訳（使いみち）</h2>
+    <p style="font-size:.8rem;color:var(--muted)">余剰金は個人に分配せず、次の4つの目的で管理しています。</p>
+    <div class="bar" id="s-bar"></div>
+    <div class="legend" id="s-legend"></div>
+    <div class="table-wrap" style="margin-top:12px">
+      <table>
+        <tbody>
+          <tr><td>🏕️ 年度末キャンプ積立</td><td id="s-camp">¥0</td></tr>
+          <tr><td>🦺 安全管理備品積立</td><td id="s-safety">¥0</td></tr>
+          <tr><td>🌱 次回活動予備費</td><td id="s-next">¥0</td></tr>
+          <tr><td>🏠 団体維持・活動費（残り）</td><td id="s-keep">¥0</td></tr>
+          <tr class="total-row"><td>合計（累計余剰金）</td><td id="s-surplus2">¥0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 口座 ============ -->
+<section class="tab" id="tab-bank">
+  <div class="card">
+    <h2>クスカ口座の見える化</h2>
+    <div class="grid">
+      <div class="field">
+        <label>クスカ口座 残高（円）</label>
+        <input type="number" id="b-balance" min="0" inputmode="numeric">
+        <div class="hint">通帳の実残高を入力。<button class="btn btn-sub btn-mini" id="btn-fill-balance" type="button">移した金額の合計を入れる</button></div>
+      </div>
+      <div class="field">
+        <label>未払い人件費（円）</label>
+        <input type="number" id="b-unpaid" min="0" inputmode="numeric">
+        <div class="hint">まだ支払っていない人件費。<button class="btn btn-sub btn-mini" id="btn-fill-unpaid" type="button">人件費合計を入れる</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="big-cards">
+    <div class="big plain"><div class="label">クスカ口座に残すべき金額</div><div class="num" id="b-keep">¥0</div><small>未払い人件費＋予備費＋キャンプ積立＋安全積立</small></div>
+    <div class="big sun"><div class="label">🛠️ 備品に使ってよい金額</div><div class="num" id="b-free">¥0</div><small>口座残高 − 残すべき金額</small></div>
+  </div>
+
+  <div class="card">
+    <h2>残すべき金額の内訳</h2>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><td>未払い人件費</td><td id="b-unpaid-v">¥0</td></tr>
+          <tr><td>次回活動予備費（累計）</td><td id="b-next-v">¥0</td></tr>
+          <tr><td>年度末キャンプ積立（累計）</td><td id="b-camp-v">¥0</td></tr>
+          <tr><td>安全管理備品積立（累計）</td><td id="b-safety-v">¥0</td></tr>
+          <tr class="total-row"><td>残すべき金額 合計</td><td id="b-keep-v">¥0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 説明文 ============ -->
+<section class="tab" id="tab-doc">
+  <div class="card">
+    <h2>施設向け 説明文の自動生成</h2>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:10px">モリコロパークなどの施設に、参加費と余剰金の管理方針を説明する文章を、保存データから自動で作ります。</p>
+    <div class="btn-row" style="margin:0 0 12px">
+      <button class="btn btn-primary" id="btn-gen">📄 説明文をつくる</button>
+      <button class="btn btn-sub" id="btn-copy">コピー</button>
+    </div>
+    <textarea id="doc-text" placeholder="「説明文をつくる」を押すと、ここに文章が入ります。生成後は自由に手直しできます。"></textarea>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ★ デプロイしたGASのURLに書き換えてください */
+var GAS_URL = "https://script.google.com/macros/s/AKfycbw4K3cyQtp132_XFMLA67Ne6hbo2KL5zLDSNz4eQUjFPvg0RiwUhsubF75dLywRbNvhAQ/exec";
+
+var editingId = null;
+var acts = [];                 /* メモリ上の活動データ（本体はスプレッドシート） */
+var bank = { balance: 0, unpaid: 0 };
+var bankTimer = null;
+var clsFilter = "all";
+
+function filtered(){
+  if(clsFilter === "all") return acts;
+  return acts.filter(function(a){
+    var c = (a.cls === "kanayama" || a.cls === "ozone") ? a.cls : "other";
+    return c === clsFilter;
+  });
+}
+var CLS_NAME = { kanayama:"金山", ozone:"大曽根", other:"合同" };
+
+/* ---------- utility ---------- */
+function $(id){ return document.getElementById(id); }
+function num(v){ var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function yen(n){
+  var s = "¥" + Math.abs(Math.round(n)).toLocaleString("ja-JP");
+  return n < 0 ? "−" + s : s;
+}
+function setYen(id, n){
+  var el = $(id);
+  el.textContent = yen(n);
+  el.classList.toggle("minus", n < 0);
+}
+function setStatus(text, spin){
+  var el = $("sync-status");
+  el.textContent = text;
+  el.classList.toggle("spin", !!spin);
+}
+
+/* ---------- GAS通信（保護者ポータルと同じGET方式） ---------- */
+function gas(params){
+  var qs = Object.keys(params).map(function(k){
+    return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]);
+  }).join("&");
+  return fetch(GAS_URL + "?" + qs, { redirect: "follow" })
+    .then(function(res){ return res.json(); });
+}
+
+function loadAll(){
+  setStatus("読み込み中…", true);
+  $("offline-bar").style.display = "none";
+  return Promise.all([ gas({action:"list"}), gas({action:"bank"}) ])
+    .then(function(results){
+      if(!results[0].ok) throw new Error(results[0].error || "list failed");
+      acts = results[0].acts;
+      if(results[1].ok) bank = results[1].bank;
+      var t = new Date();
+      setStatus("✅ 最新データ（" + t.getHours() + ":" + ("0"+t.getMinutes()).slice(-2) + " 取得）");
+      renderAll();
+    })
+    .catch(function(err){
+      /* データは表示しない。正はスプレッドシートだけ */
+      acts = []; 
+      setStatus("⚠️ データを取得できませんでした");
+      $("offline-bar").style.display = "block";
+      renderAll();
+      console.error(err);
+    });
+}
+
+$("btn-reload").addEventListener("click", function(){ loadAll(); });
+
+/* ---------- ポータル（活動マスタ・出欠回答）からの自動入力 ---------- */
+/* 2026年度 年間日程（ポータルのドキュメントより） */
+var SCHEDULE = {
+  kanayama: {4:"2026-04-19",5:"2026-05-17",6:"2026-06-14",7:"2026-07-12",9:"2026-09-27",10:"2026-10-18",11:"2026-11-29",12:"2026-12-13",1:"2027-01-17",2:"2027-02-14",3:"2027-03-27"},
+  ozone:    {4:"2026-04-25",5:"2026-05-30",6:"2026-06-20",7:"2026-07-25",9:"2026-09-26",10:"2026-10-17",11:"2026-11-28",12:"2026-12-19",1:"2027-01-23",2:"2027-02-20",3:"2027-03-27"}
+};
+var CLS_LABEL = { kanayama:"金山クラス", ozone:"大曽根クラス" };
+
+$("btn-master").addEventListener("click", function(){
+  var month = $("m-month").value;
+  var cls = $("m-cls").value;
+  var btn = $("btn-master");
+  btn.disabled = true; btn.textContent = "読み込み中…";
+  $("m-result").textContent = "";
+  gas({ action:"master", month: month, cls: cls })
+    .then(function(res){
+      if(!res.ok) throw new Error(res.error || "master failed");
+      var lines = [];
+
+      /* クラス・活動名・活動日 */
+      $("f-cls").value = cls;
+      $("f-name").value = month + "月 " + CLS_LABEL[cls] +
+        (res.info && res.info.hop ? "（" + res.info.hop + "）" : "");
+      var d = SCHEDULE[cls] && SCHEDULE[cls][Number(month)];
+      if(d){ $("f-date").value = d; lines.push("活動日 " + d); }
+
+      /* 参加費単価 */
+      if(res.info && res.info.fee){
+        $("f-fee").value = res.info.fee;
+        lines.push("参加費 " + res.info.fee.toLocaleString() + "円");
+      }else{
+        lines.push("参加費：活動マスタに未登録（手入力してください）");
+      }
+
+      /* 参加人数（出欠回答のyes） */
+      if(res.count){
+        $("f-people").value = res.count.total;
+        lines.push("参加人数 " + res.count.total + "人（HOP " + res.count.hop + "・SOAR " + res.count.soar + "）");
+      }
+
+      liveCalc();
+      $("m-result").textContent = "✅ 反映しました：" + lines.join(" ／ ");
+    })
+    .catch(function(err){
+      $("m-result").textContent = "⚠️ 読み込みに失敗しました。GASのPORTAL_SS_IDとシート名を確認してください。";
+      console.error(err);
+    })
+    .finally(function(){
+      btn.disabled = false; btn.textContent = "📥 読み込んで入力欄へ反映";
+    });
+});
+
+/* ---------- 計算 ---------- */
+function calc(a){
+  var feeTotal = a.people * a.fee;
+  var laborTotal = a.taiki + a.wife + a.staff;
+  var expense = a.extTotal + a.facility + a.insurance + a.supplies + a.other + laborTotal;
+  var surplus = feeTotal - expense;
+  return { feeTotal: feeTotal, laborTotal: laborTotal, expense: expense, surplus: surplus };
+}
+
+function readForm(){
+  return {
+    id: editingId || String(Date.now()),
+    name: $("f-name").value.trim(),
+    cls: $("f-cls").value,
+    date: $("f-date").value,
+    people: num($("f-people").value),
+    fee: num($("f-fee").value),
+    paypal: num($("f-paypal").value),
+    paypalFee: num($("f-paypalFee").value),
+    ufj: num($("f-ufj").value),
+    moved: num($("f-moved").value),
+    extUnit: num($("f-extUnit").value),
+    extTotal: num($("f-extTotal").value),
+    facility: num($("f-facility").value),
+    insurance: num($("f-insurance").value),
+    supplies: num($("f-supplies").value),
+    other: num($("f-other").value),
+    taiki: num($("f-taiki").value),
+    wife: num($("f-wife").value),
+    staff: num($("f-staff").value),
+    camp: num($("f-camp").value),
+    safety: num($("f-safety").value),
+    next: num($("f-next").value)
+  };
+}
+
+/* ---------- フォームのライブ計算 ---------- */
+var extEdited = false;
+$("f-extTotal").addEventListener("input", function(){ extEdited = true; });
+
+function liveCalc(){
+  var a = readForm();
+  if(!extEdited){
+    var auto = a.people * a.extUnit;
+    $("f-extTotal").value = auto ? auto : "";
+    a.extTotal = auto;
+  }
+  var c = calc(a);
+  $("c-feeTotal").value = yen(c.feeTotal);
+  $("c-laborTotal").value = yen(c.laborTotal);
+  setYen("c-expense", c.expense);
+  setYen("c-surplus", c.surplus);
+}
+
+["f-people","f-fee","f-extUnit","f-extTotal","f-facility","f-insurance","f-supplies","f-other","f-taiki","f-wife","f-staff"].forEach(function(id){
+  $(id).addEventListener("input", liveCalc);
+});
+
+/* ---------- 保存・編集・削除 ---------- */
+function clearForm(){
+  editingId = null;
+  extEdited = false;
+  $("edit-badge").style.display = "none";
+  ["f-name","f-date","f-people","f-paypal","f-paypalFee","f-ufj","f-moved","f-extUnit","f-extTotal","f-facility","f-insurance","f-supplies","f-other","f-taiki","f-wife","f-staff","f-camp","f-safety","f-next"].forEach(function(id){ $(id).value = ""; });
+  $("f-fee").value = 7000;
+  $("f-cls").value = "kanayama";
+  liveCalc();
+}
+
+$("btn-save").addEventListener("click", function(){
+  var a = readForm();
+  if(!a.name){ alert("活動名を入力してください。"); return; }
+  var btn = $("btn-save");
+  btn.disabled = true; btn.textContent = "保存中…";
+  setStatus("スプレッドシートに保存中…", true);
+  gas({ action: "save", data: JSON.stringify(a) })
+    .then(function(res){
+      if(!res.ok) throw new Error(res.error || "save failed");
+      clearForm();
+      return loadAll();
+    })
+    .then(function(){
+      alert("スプレッドシートに保存しました 🌱");
+      switchTab("list");
+    })
+    .catch(function(err){
+      alert("保存に失敗しました。通信環境とGASのデプロイ設定を確認してください。\n" + err);
+      setStatus("⚠️ 保存に失敗しました");
+    })
+    .finally(function(){
+      btn.disabled = false; btn.textContent = "💾 この活動を保存";
+    });
+});
+
+$("btn-clear").addEventListener("click", clearForm);
+
+function editAct(id){
+  var a = acts.find(function(x){ return x.id === id; });
+  if(!a) return;
+  editingId = id;
+  extEdited = true; /* 保存値を尊重 */
+  $("edit-badge").style.display = "inline-block";
+  $("f-name").value = a.name; $("f-date").value = a.date;
+  $("f-cls").value = (a.cls === "kanayama" || a.cls === "ozone") ? a.cls : "other";
+  $("f-people").value = a.people || ""; $("f-fee").value = a.fee || "";
+  $("f-paypal").value = a.paypal || ""; $("f-paypalFee").value = a.paypalFee || "";
+  $("f-ufj").value = a.ufj || ""; $("f-moved").value = a.moved || "";
+  $("f-extUnit").value = a.extUnit || ""; $("f-extTotal").value = a.extTotal || "";
+  $("f-facility").value = a.facility || ""; $("f-insurance").value = a.insurance || "";
+  $("f-supplies").value = a.supplies || ""; $("f-other").value = a.other || "";
+  $("f-taiki").value = a.taiki || ""; $("f-wife").value = a.wife || ""; $("f-staff").value = a.staff || "";
+  $("f-camp").value = a.camp || ""; $("f-safety").value = a.safety || ""; $("f-next").value = a.next || "";
+  liveCalc();
+  switchTab("input");
+}
+
+function deleteAct(id){
+  if(!confirm("この活動データをスプレッドシートから削除しますか？")) return;
+  setStatus("削除中…", true);
+  gas({ action: "delete", id: id })
+    .then(function(res){
+      if(!res.ok) throw new Error(res.error || "delete failed");
+      return loadAll();
+    })
+    .catch(function(err){
+      alert("削除に失敗しました。\n" + err);
+      setStatus("⚠️ 削除に失敗しました");
+    });
+}
+
+/* ---------- 一覧・サマリー描画 ---------- */
+function totals(list){
+  var t = { fee:0, people:0, expense:0, labor:0, surplus:0, camp:0, safety:0, next:0, moved:0 };
+  list.forEach(function(a){
+    var c = calc(a);
+    t.fee += c.feeTotal; t.people += a.people;
+    t.expense += c.expense; t.labor += c.laborTotal; t.surplus += c.surplus;
+    t.camp += a.camp; t.safety += a.safety; t.next += a.next; t.moved += a.moved;
+  });
+  t.keep = t.surplus - t.camp - t.safety - t.next; /* 団体維持・活動費 */
+  return t;
+}
+
+function renderList(){
+  var sorted = filtered().slice().sort(function(a,b){ return (a.date||"") < (b.date||"") ? 1 : -1; });
+  var wrap = $("act-list");
+  if(sorted.length === 0){
+    wrap.innerHTML = '<div class="empty">まだ活動データがありません。<br>「✏️ 入力」タブから最初の活動を保存しましょう。</div>';
+  }else{
+    wrap.innerHTML = sorted.map(function(a){
+      var c = calc(a);
+      return '<div class="act-list-item">' +
+        '<div><b>' + escapeHtml(a.name) + '</b> <span class="badge">' + (CLS_NAME[a.cls] || "合同") + '</span><div class="meta">' + (a.date || "日付未設定") + '　' + a.people + '人　余剰金 ' + yen(c.surplus) + '</div></div>' +
+        '<div><button class="btn btn-sub btn-mini" data-edit="' + a.id + '">編集</button> ' +
+        '<button class="btn btn-warn btn-mini" data-del="' + a.id + '">削除</button></div></div>';
+    }).join("");
+  }
+  wrap.querySelectorAll("[data-edit]").forEach(function(b){ b.addEventListener("click", function(){ editAct(b.dataset.edit); }); });
+  wrap.querySelectorAll("[data-del]").forEach(function(b){ b.addEventListener("click", function(){ deleteAct(b.dataset.del); }); });
+
+  /* 表 */
+  var tbody = $("summary-table").querySelector("tbody");
+  var rows = sorted.map(function(a){
+    var c = calc(a);
+    return "<tr><td>" + escapeHtml(a.name) + "</td><td>" + (a.date||"—") + "</td><td>" + a.people + "</td><td>" + yen(c.feeTotal) + "</td><td>" + yen(c.expense) + "</td><td>" + yen(c.laborTotal) + "</td><td>" + yen(c.surplus) + "</td><td>" + yen(a.camp + a.safety + a.next) + "</td></tr>";
+  });
+  var t = totals(sorted);
+  if(sorted.length){
+    rows.push('<tr class="total-row"><td>合計</td><td>—</td><td>' + t.people + "</td><td>" + yen(t.fee) + "</td><td>" + yen(t.expense) + "</td><td>" + yen(t.labor) + "</td><td>" + yen(t.surplus) + "</td><td>" + yen(t.camp+t.safety+t.next) + "</td></tr>");
+  }
+  tbody.innerHTML = rows.join("") || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">データなし</td></tr>';
+}
+
+var BREAKDOWN_COLORS = { camp:"#5E8C61", safety:"#E9B44C", next:"#8A6A4F", keep:"#A3C0AA" };
+
+function renderSummary(){
+  var t = totals(filtered());
+  setYen("s-surplus", t.surplus);
+  setYen("s-surplus2", t.surplus);
+  setYen("s-fee", t.fee);
+  $("s-people").textContent = t.people;
+  setYen("s-camp", t.camp); setYen("s-safety", t.safety);
+  setYen("s-next", t.next); setYen("s-keep", t.keep);
+
+  var items = [
+    {k:"camp", label:"キャンプ積立", v:t.camp},
+    {k:"safety", label:"安全備品積立", v:t.safety},
+    {k:"next", label:"次回予備費", v:t.next},
+    {k:"keep", label:"団体維持・活動費", v:Math.max(t.keep,0)}
+  ];
+  var sum = items.reduce(function(s,i){ return s+i.v; },0);
+  var bar = $("s-bar"), legend = $("s-legend");
+  if(sum <= 0){
+    bar.innerHTML = '<div style="width:100%;background:#EDEAE0"></div>';
+    legend.innerHTML = '<span style="color:var(--muted)">データが入ると内訳が表示されます</span>';
+  }else{
+    bar.innerHTML = items.filter(function(i){return i.v>0;}).map(function(i){
+      return '<div style="width:' + (i.v/sum*100) + '%;background:' + BREAKDOWN_COLORS[i.k] + '"></div>';
+    }).join("");
+    legend.innerHTML = items.map(function(i){
+      return '<span style="color:' + BREAKDOWN_COLORS[i.k] + '">' + i.label + " " + yen(i.v) + "</span>";
+    }).join("");
+  }
+}
+
+function renderBank(){
+  var t = totals(acts);
+  if(document.activeElement !== $("b-balance")) $("b-balance").value = bank.balance || "";
+  if(document.activeElement !== $("b-unpaid"))  $("b-unpaid").value = bank.unpaid || "";
+
+  var balance = num($("b-balance").value);
+  var unpaid = num($("b-unpaid").value);
+  var keep = unpaid + t.next + t.camp + t.safety;
+  var free = balance - keep;
+
+  setYen("b-keep", keep); setYen("b-keep-v", keep);
+  setYen("b-free", free);
+  setYen("b-unpaid-v", unpaid);
+  setYen("b-next-v", t.next); setYen("b-camp-v", t.camp); setYen("b-safety-v", t.safety);
+}
+
+function pushBank(){
+  bank.balance = num($("b-balance").value);
+  bank.unpaid = num($("b-unpaid").value);
+  renderBank();
+  clearTimeout(bankTimer);
+  setStatus("口座設定を保存中…", true);
+  bankTimer = setTimeout(function(){
+    gas({ action: "banksave", balance: bank.balance, unpaid: bank.unpaid })
+      .then(function(res){
+        if(!res.ok) throw new Error(res.error || "");
+        setStatus("✅ 口座設定を保存しました");
+      })
+      .catch(function(){ setStatus("⚠️ 口座設定の保存に失敗しました"); });
+  }, 800); /* 入力が落ち着いてから送信 */
+}
+
+["b-balance","b-unpaid"].forEach(function(id){
+  $(id).addEventListener("input", pushBank);
+});
+$("btn-fill-balance").addEventListener("click", function(){
+  $("b-balance").value = totals(acts).moved;
+  pushBank();
+});
+$("btn-fill-unpaid").addEventListener("click", function(){
+  $("b-unpaid").value = totals(acts).labor;
+  pushBank();
+});
+
+/* ---------- CSV ---------- */
+$("btn-csv").addEventListener("click", function(){
+  if(acts.length === 0){ alert("出力できるデータがありません。"); return; }
+  var head = ["活動名","クラス","活動日","参加人数","参加費単価","参加費総額","PayPal入金額","PayPal手数料","UFJ入金額","クスカ口座へ移した金額","外部体験費単価","外部体験費合計","施設利用料","保険料","備品・消耗品費","その他経費","たいき人件費","妻人件費","スタッフ人件費","人件費合計","総経費","余剰金","年度末キャンプ積立","安全管理備品積立","次回活動予備費"];
+  var lines = [head.join(",")];
+  acts.forEach(function(a){
+    var c = calc(a);
+    lines.push([
+      '"' + a.name.replace(/"/g,'""') + '"', (CLS_NAME[a.cls] || "合同"), a.date, a.people, a.fee, c.feeTotal,
+      a.paypal, a.paypalFee, a.ufj, a.moved,
+      a.extUnit, a.extTotal, a.facility, a.insurance, a.supplies, a.other,
+      a.taiki, a.wife, a.staff, c.laborTotal, c.expense, c.surplus,
+      a.camp, a.safety, a.next
+    ].join(","));
+  });
+  var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var aEl = document.createElement("a");
+  aEl.href = url;
+  aEl.download = "クスカ収支_" + new Date().toISOString().slice(0,10) + ".csv";
+  document.body.appendChild(aEl); aEl.click();
+  document.body.removeChild(aEl); URL.revokeObjectURL(url);
+});
+
+/* ---------- 説明文生成 ---------- */
+$("btn-gen").addEventListener("click", function(){
+  var t = totals(acts);
+  var latest = acts.slice().sort(function(a,b){ return (a.date||"") < (b.date||"") ? 1 : -1; })[0];
+  var today = new Date();
+  var dateStr = today.getFullYear() + "年" + (today.getMonth()+1) + "月" + today.getDate() + "日";
+
+  var text =
+dateStr + "\n" +
+"施設ご担当者様\n\n" +
+"自然体験活動クスカ（KSCA）　収支・運営方針のご説明\n\n" +
+"平素より活動へのご理解・ご協力をいただき、誠にありがとうございます。\n" +
+"クスカは、年間を通した固定メンバー制の子ども向け自然体験活動です。保育士・教員資格等を持つ経験豊富なスタッフが引率し、事前の下見・準備、当日の安全管理、保護者への連絡対応までを一貫して行っています。\n\n" +
+"【参加費について】\n" +
+"参加費は1回あたり" + yen(latest ? latest.fee : 7000).replace("¥","") + "円です。交通費は参加費に含まず、子どもたちは各自のICカードで移動しています。\n" +
+"参加費は、外部体験費（例：ブルーベリー狩り" + (latest && latest.extUnit ? " " + latest.extUnit.toLocaleString() + "円/人" : "") + "）、施設利用料、保険料、備品・消耗品費、およびスタッフ人件費（引率・事前準備・保護者対応を含む）に充てています。\n\n" +
+(acts.length ?
+"【直近の収支実績】\n" +
+"これまでの活動" + acts.length + "回・のべ参加" + t.people + "人において、参加費総額は" + t.fee.toLocaleString() + "円、経費合計は" + t.expense.toLocaleString() + "円、余剰金は" + t.surplus.toLocaleString() + "円です。\n\n" : "") +
+"【余剰金の管理方針】\n" +
+"活動で生じた余剰金は、個人への分配は一切行わず、以下の目的のために団体として管理しています。\n" +
+"・年度末キャンプの備品購入（積立額：" + t.camp.toLocaleString() + "円）\n" +
+"・安全管理用品の整備（積立額：" + t.safety.toLocaleString() + "円）\n" +
+"・次回以降の活動費（予備費：" + t.next.toLocaleString() + "円）\n" +
+"・団体の維持運営費\n\n" +
+"すべての収支は活動ごとに記帳・管理しており、必要に応じて明細をご提示できます。\n" +
+"今後とも子どもたちの豊かな自然体験の場として、施設を大切に利用させていただきます。どうぞよろしくお願いいたします。\n\n" +
+"自然体験活動クスカ（KSCA）\n代表　黒野 大樹";
+
+  $("doc-text").value = text;
+});
+
+$("btn-copy").addEventListener("click", function(){
+  var ta = $("doc-text");
+  if(!ta.value){ alert("先に説明文を生成してください。"); return; }
+  ta.select();
+  try{
+    navigator.clipboard.writeText(ta.value).then(function(){ alert("コピーしました 📋"); });
+  }catch(e){
+    document.execCommand("copy");
+    alert("コピーしました 📋");
+  }
+});
+
+/* ---------- タブ ---------- */
+function switchTab(name){
+  document.querySelectorAll("nav button").forEach(function(b){
+    b.classList.toggle("active", b.dataset.tab === name);
+  });
+  document.querySelectorAll("section.tab").forEach(function(s){
+    s.classList.toggle("active", s.id === "tab-" + name);
+  });
+  window.scrollTo({top:0});
+}
+document.querySelectorAll("nav button").forEach(function(b){
+  b.addEventListener("click", function(){ switchTab(b.dataset.tab); });
+});
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+document.querySelectorAll(".cls-filter").forEach(function(b){
+  b.addEventListener("click", function(){
+    clsFilter = b.dataset.cls;
+    document.querySelectorAll(".cls-filter").forEach(function(x){
+      x.classList.toggle("active", x.dataset.cls === clsFilter);
+    });
+    renderList(); renderSummary();
+  });
+});
+
+function renderAll(){ renderList(); renderSummary(); renderBank(); }
+
+/* 初期化 */
+liveCalc();
+loadAll();
+})();
+</script>
+</body>
+</html>
